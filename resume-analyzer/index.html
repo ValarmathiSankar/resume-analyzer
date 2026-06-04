@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeAI — Smart Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="header">
+    <a href="#" class="logo" aria-label="ResumeAI home">
+      <span class="logo-icon" aria-hidden="true">◈</span>
+      <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+    </a>
+    <nav class="nav">
+      <button type="button" class="nav-btn" data-scroll="upload">Analyze</button>
+      <button type="button" class="nav-btn" data-scroll="how">How it works</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="upload">
+      <p class="hero-badge">AI-powered · Instant feedback</p>
+      <h1 class="hero-title">
+        Turn your resume into<br />
+        <em>actionable insights</em>
+      </h1>
+      <p class="hero-subtitle">
+        Upload your PDF resume and get strengths, skill gaps, and tailored improvement suggestions in seconds.
+      </p>
+
+      <div class="upload-card" id="uploadCard">
+        <div class="upload-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload resume PDF">
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+          </div>
+          <p class="upload-title">Drop your resume here</p>
+          <p class="upload-hint">or <span class="upload-link">browse files</span> · PDF only · max 5MB</p>
+        </div>
+
+        <div class="upload-preview hidden" id="uploadPreview">
+          <div class="file-info">
+            <span class="file-icon" aria-hidden="true">📄</span>
+            <div class="file-meta">
+              <p class="file-name" id="fileName">resume.pdf</p>
+              <p class="file-size" id="fileSize">0 KB</p>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost" id="clearFile">Remove</button>
+        </div>
+
+        <div class="role-select">
+          <label for="targetRole">Target role (optional)</label>
+          <select id="targetRole">
+            <option value="general">General / Any role</option>
+            <option value="software">Software Engineer</option>
+            <option value="data">Data Scientist / Analyst</option>
+            <option value="product">Product Manager</option>
+            <option value="design">UX / UI Designer</option>
+            <option value="marketing">Marketing</option>
+            <option value="business">Business / Consulting</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-primary" id="analyzeBtn" disabled>
+          <span class="btn-label">Analyze Resume</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <p class="privacy-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Your file is processed locally in your browser — nothing is uploaded to a server.
+      </p>
+    </section>
+
+    <section class="loading-panel hidden" id="loadingPanel" aria-live="polite">
+      <div class="loading-content">
+        <div class="loading-rings" aria-hidden="true"></div>
+        <p class="loading-text" id="loadingText">Extracting text from PDF…</p>
+        <div class="loading-steps">
+          <span class="step" data-step="parse">Parse</span>
+          <span class="step" data-step="analyze">Analyze</span>
+          <span class="step" data-step="report">Report</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="results hidden" id="results">
+      <div class="results-header">
+        <div>
+          <h2>Analysis complete</h2>
+          <p class="results-meta" id="resultsMeta">Score · role fit · word count</p>
+        </div>
+        <div class="score-ring" id="scoreRing" aria-label="Resume score">
+          <svg viewBox="0 0 100 100">
+            <circle class="score-bg" cx="50" cy="50" r="42"/>
+            <circle class="score-fill" cx="50" cy="50" r="42" id="scoreCircle"/>
+          </svg>
+          <span class="score-value" id="scoreValue">—</span>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <article class="result-card card-strengths">
+          <div class="card-header">
+            <span class="card-icon" aria-hidden="true">✦</span>
+            <h3>Strengths</h3>
+          </div>
+          <ul class="result-list" id="strengthsList"></ul>
+        </article>
+
+        <article class="result-card card-gaps">
+          <div class="card-header">
+            <span class="card-icon" aria-hidden="true">◇</span>
+            <h3>Missing Skills</h3>
+          </div>
+          <div class="skill-tags" id="missingSkills"></div>
+          <p class="card-empty hidden" id="noGaps">No major skill gaps detected for your target role.</p>
+        </article>
+
+        <article class="result-card card-suggestions span-full">
+          <div class="card-header">
+            <span class="card-icon" aria-hidden="true">→</span>
+            <h3>Improvement Suggestions</h3>
+          </div>
+          <ul class="suggestion-list" id="suggestionsList"></ul>
+        </article>
+      </div>
+
+      <div class="results-actions">
+        <button type="button" class="btn-secondary" id="analyzeAnother">Analyze another resume</button>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div class="how-step">
+          <span class="how-num">01</span>
+          <h3>Upload PDF</h3>
+          <p>Drag and drop or select your resume. We extract text entirely in your browser.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">02</span>
+          <h3>AI analysis</h3>
+          <p>Skills, experience signals, and structure are scored against role expectations.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">03</span>
+          <h3>Actionable report</h3>
+          <p>Get strengths to highlight, gaps to close, and concrete edits to improve your resume.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>ResumeAI · Built for job seekers · <span id="year"></span></p>
+  </footer>
+
+  <div class="toast hidden" id="toast" role="alert"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+  <script src="js/skills-db.js"></script>
+  <script src="js/pdf-parser.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
